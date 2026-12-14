@@ -15,7 +15,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // الداتا بتتطلب مرة واحدة بس
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<MovieProvider>().loadHome();
     });
@@ -70,6 +69,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildMovieSection(BuildContext context, String title, List<Movie> movies) {
+    final cardWidth =
+        (MediaQuery.of(context).size.width * 0.36).clamp(130.0, 180.0).toDouble();
+    final posterHeight = cardWidth * 1.4;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -80,8 +83,8 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
           ),
         ),
-        Container(
-          height: 220,
+        SizedBox(
+          height: posterHeight + 100,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: movies.length,
@@ -97,42 +100,44 @@ class _HomeScreenState extends State<HomeScreen> {
                   );
                 },
                 child: Card(
-                    elevation: 8,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    child: Container(
-                      width: 140,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-                            child: CachedNetworkImage(
-                              imageUrl: movie.posterPath != null
-                                  ? 'https://image.tmdb.org/t/p/w500${movie.posterPath}'
-                                  : 'https://via.placeholder.com/140x180',
-                              height: 180,
-                              width: 140,
-                              fit: BoxFit.cover,
-                              placeholder: (context, url) => customLoadingIndicator(),
-                              errorWidget: (context, url, error) => Icon(Icons.error, color: Colors.white),
+                  color: Colors.grey[900],
+                  elevation: 8,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  child: SizedBox(
+                    width: cardWidth,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                          child: CachedNetworkImage(
+                            imageUrl: movie.posterPath != null
+                                ? 'https://image.tmdb.org/t/p/w500${movie.posterPath}'
+                                : 'https://via.placeholder.com/140x180',
+                            height: posterHeight,
+                            width: cardWidth,
+                            fit: BoxFit.cover,
+                            placeholder: (context, url) => customLoadingIndicator(),
+                            errorWidget: (context, url, error) =>
+                                Icon(Icons.error, color: Colors.white),
+                          ),
+                        ),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.all(8.0),
+                            child: Text(
+                              movie.title,
+                              style: TextStyle(fontSize: 14, color: Colors.white),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
                             ),
                           ),
-                          Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.all(8.0),
-                              child: Text(
-                                movie.title,
-                                style: TextStyle(fontSize: 14, color: Colors.white),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
+                ),
               );
             },
           ),
@@ -143,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget customLoadingIndicator() {
     return Center(
-      child: Container(
+      child: SizedBox(
         width: 50,
         height: 50,
         child: CircularProgressIndicator(

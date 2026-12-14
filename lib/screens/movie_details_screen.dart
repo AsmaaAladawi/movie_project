@@ -9,7 +9,7 @@ import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 class MovieDetailsScreen extends StatefulWidget {
   final int movieId;
 
-  MovieDetailsScreen({required this.movieId});
+  const MovieDetailsScreen({required this.movieId});
 
   @override
   State<MovieDetailsScreen> createState() => _MovieDetailsScreenState();
@@ -24,7 +24,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
   @override
   void initState() {
     super.initState();
-    _details = ApiService().getMovieDetails(movieId); // طلب واحد بس
+    _details = ApiService().getMovieDetails(movieId); 
   }
 
   @override
