@@ -1,4 +1,3 @@
-// ignore_for_file: unnecessary_null_comparison
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -54,7 +53,7 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       body: Consumer<MovieProvider>(
         builder: (context, provider, child) {
-          if (provider.isLoading) {
+          if (provider.isSearching) {
             return Center(child: customLoadingIndicator());
           }
           if (provider.searchResults.isEmpty) {
