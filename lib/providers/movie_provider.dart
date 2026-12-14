@@ -10,93 +10,57 @@ class MovieProvider with ChangeNotifier {
   List<Movie> upcomingMovies = [];
   List<Movie> searchResults = [];
   List<dynamic> genres = [];
-  bool isLoading = false;
+  bool isLoading = false;  
+  bool isSearching = false; 
+  String _lastQuery = '';
 
- 
-  Future<void> fetchGenres() async {
+  Future<void> loadHome() async {
     isLoading = true;
     notifyListeners();
     try {
       genres = await _apiService.getGenres();
     } catch (e) {
-      print('خطأ في جلب الأنواع: $e');
+      debugPrint('$e');
     }
+    await Future.wait([
+      _load(_apiService.getTrendingMovies, (m) => trendingMovies = m),
+      _load(_apiService.getNowPlayingMovies, (m) => nowPlayingMovies = m),
+      _load(_apiService.getTopRatedMovies, (m) => topRatedMovies = m),
+      _load(_apiService.getUpcomingMovies, (m) => upcomingMovies = m),
+    ]);
     isLoading = false;
     notifyListeners();
   }
 
- 
-  Future<void> fetchTrendingMovies() async {
-    isLoading = true;
-    notifyListeners();
+  Future<void> _load(
+    Future<List<Map<String, dynamic>>> Function() request,
+    void Function(List<Movie>) save,
+  ) async {
     try {
-      final moviesJson = await _apiService.getTrendingMovies();
-      trendingMovies = moviesJson.map((json) => Movie.fromJson(json, genres)).toList();
+      final data = await request();
+      save(data.map((json) => Movie.fromJson(json, genres)).toList());
     } catch (e) {
-      print('خطأ في جلب الأفلام الرائجة: $e');
+      debugPrint('$e');
     }
-    isLoading = false;
-    notifyListeners();
   }
-
- 
-  Future<void> fetchNowPlayingMovies() async {
-    isLoading = true;
-    notifyListeners();
-    try {
-      final moviesJson = await _apiService.getNowPlayingMovies();
-      nowPlayingMovies = moviesJson.map((json) => Movie.fromJson(json, genres)).toList();
-    } catch (e) {
-      print('خطأ في جلب الأفلام المعروضة الآن: $e');
-    }
-    isLoading = false;
-    notifyListeners();
-  }
-
-
-  Future<void> fetchTopRatedMovies() async {
-    isLoading = true;
-    notifyListeners();
-    try {
-      final moviesJson = await _apiService.getTopRatedMovies();
-      topRatedMovies = moviesJson.map((json) => Movie.fromJson(json, genres)).toList();
-    } catch (e) {
-      print('خطأ في جلب الأفلام الأعلى تقييمًا: $e');
-    }
-    isLoading = false;
-    notifyListeners();
-  }
-
-  // جلب الأفلام القادمة
-  Future<void> fetchUpcomingMovies() async {
-    isLoading = true;
-    notifyListeners();
-    try {
-      final moviesJson = await _apiService.getUpcomingMovies();
-      upcomingMovies = moviesJson.map((json) => Movie.fromJson(json, genres)).toList();
-    } catch (e) {
-      print('خطأ في جلب الأفلام القادمة: $e');
-    }
-    isLoading = false;
-    notifyListeners();
-  }
-
 
   Future<void> searchMovies(String query) async {
-    isLoading = true;
+    _lastQuery = query;
+    isSearching = query.isNotEmpty;
+    searchResults = [];
     notifyListeners();
+    if (query.isEmpty) return;
+
+    List<Movie> results = [];
     try {
-      if (query.isEmpty) {
-        searchResults = [];
-      } else {
-        final moviesJson = await _apiService.searchMovies(query);
-        searchResults = moviesJson.map((json) => Movie.fromJson(json, genres)).toList();
-      }
+      final data = await _apiService.searchMovies(query);
+      results = data.map((json) => Movie.fromJson(json, genres)).toList();
     } catch (e) {
-      print('خطأ في البحث عن الأفلام: $e');
-      searchResults = [];
+      debugPrint('$e');
     }
-    isLoading = false;
+    if (query != _lastQuery) return;
+    searchResults = results;
+    isSearching = false;
     notifyListeners();
   }
 }
