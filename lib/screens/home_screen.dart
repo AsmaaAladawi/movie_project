@@ -6,29 +6,23 @@ import 'movie_details_screen.dart';
 import 'search_screen.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // الداتا بتتطلب مرة واحدة بس
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<MovieProvider>().loadHome();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final movieProvider = Provider.of<MovieProvider>(context, listen: false);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      movieProvider.fetchGenres().catchError((e) {
-        print('خطأ في جلب الأنواع: $e');
-      });
-      movieProvider.fetchTrendingMovies().catchError((e) {
-        print('خطأ في جلب الأفلام الرائجة: $e');
-      });
-      movieProvider.fetchNowPlayingMovies().catchError((e) {
-        print('خطأ في جلب الأفلام المعروضة الآن: $e');
-      });
-      movieProvider.fetchTopRatedMovies().catchError((e) {
-        print('خطأ في جلب الأفلام الأعلى تقييمًا: $e');
-      });
-      movieProvider.fetchUpcomingMovies().catchError((e) {
-        print('خطأ في جلب الأفلام القادمة: $e');
-      });
-    });
-
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -102,9 +96,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                   );
                 },
-                child: Hero(
-                  tag: 'movie-${movie.id}-home', // وسم فريد مع -home
-                  child: Card(
+                child: Card(
                     elevation: 8,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     child: Container(
@@ -141,7 +133,6 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
               );
             },
           ),
