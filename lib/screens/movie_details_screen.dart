@@ -6,39 +6,66 @@ import '../models/movie.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
-class MovieDetailsScreen extends StatelessWidget {
+class MovieDetailsScreen extends StatefulWidget {
   final int movieId;
 
   MovieDetailsScreen({required this.movieId});
 
   @override
+  State<MovieDetailsScreen> createState() => _MovieDetailsScreenState();
+}
+
+class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
+  late final Future<Map<String, dynamic>> _details;
+  YoutubePlayerController? _controller;
+
+  int get movieId => widget.movieId;
+
+  @override
+  void initState() {
+    super.initState();
+    _details = ApiService().getMovieDetails(movieId); // طلب واحد بس
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return FutureBuilder<Map<String, dynamic>>(
-      future: ApiService().getMovieDetails(movieId),
+      future: _details,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: customLoadingIndicator());
+          return Scaffold(body: Center(child: customLoadingIndicator()));
         } else if (snapshot.hasError) {
           print('خطأ في جلب تفاصيل الفيلم $movieId: ${snapshot.error}');
-          return Center(
-            child: Text(
+          return Scaffold(
+            appBar: AppBar(),
+            body: Center(
+              child: Text(
               'خطأ في تحميل التفاصيل: ${snapshot.error}',
               style: TextStyle(color: Colors.white),
+              ),
             ),
           );
         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
           print('لا توجد بيانات للفيلم $movieId: ${snapshot.data}');
-          return Center(
-            child: Text(
+          return Scaffold(
+            appBar: AppBar(),
+            body: Center(
+              child: Text(
               'لا توجد بيانات متاحة للفيلم',
               style: TextStyle(color: Colors.white),
+              ),
             ),
           );
         }
 
         final movieJson = snapshot.data!;
-        print('بيانات الفيلم $movieId: $movieJson'); // تسجيل البيانات للتحقق
-        final movie = Movie.fromJson(movieJson, Provider.of<MovieProvider>(context).genres);
+        final movie = Movie.fromJson(movieJson, context.read<MovieProvider>().genres);
 
         return Scaffold(
           backgroundColor: Colors.black,
@@ -50,9 +77,7 @@ class MovieDetailsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Hero(
-                  tag: 'movie-${movie.id}-details',
-                  child: Stack(
+                Stack(
                     children: [
                       CachedNetworkImage(
                         imageUrl: movie.backdropPath != null
@@ -79,7 +104,6 @@ class MovieDetailsScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
                 Padding(
                   padding: EdgeInsets.all(16.0),
                   child: Column(
@@ -124,22 +148,15 @@ class MovieDetailsScreen extends StatelessWidget {
                         Padding(
                           padding: EdgeInsets.only(top: 16.0),
                           child: YoutubePlayer(
-                            controller: YoutubePlayerController(
+                            // بيتعمل أول مرة بس
+                            controller: _controller ??= YoutubePlayerController(
                               initialVideoId: movie.trailerId!,
-                              flags: YoutubePlayerFlags(
-                                autoPlay: false,
-                                mute: false,
-                                enableCaption: false, // تقليل المشاكل على الويب
-                                disableDragSeek: true, // تقليل الأداء العالي
-                              ),
+                              flags: YoutubePlayerFlags(autoPlay: false, enableCaption: false),
                             ),
                             showVideoProgressIndicator: true,
                             progressIndicatorColor: Colors.redAccent,
                             onReady: () {
                               print('تم تهيئة فيديو YouTube للفيلم $movieId');
-                            },
-                            onEnded: (error) {
-                              print('خطأ في تشغيل الفيديو: $error');
                             },
                           ),
                         ),
