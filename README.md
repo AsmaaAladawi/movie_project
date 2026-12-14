@@ -1,7 +1,9 @@
 # MovieVerse
 
 A Flutter movie app built as my ITI training graduation project. It uses the TMDB API, and the interface is in Arabic.
+## Screenshots
 
+ <img src="screenshots/search.jpg" width="250"> <img src="screenshots/details.jpg" width="250">
 ## Features
 - Trending, now playing, top rated and upcoming movies
 - Search with debounce
