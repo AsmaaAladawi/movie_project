@@ -1,16 +1,42 @@
-# flutter_application_1
+# MovieVerse
 
-A new Flutter project.
+A Flutter movie app built as my ITI training graduation project. It uses the TMDB API, and the interface is in Arabic.
+
+## Features
+- Trending, now playing, top rated and upcoming movies
+- Search with debounce
+- Movie details: rating, runtime, genres, overview and cast
+- YouTube trailer (Android / iOS)
+
+## Tech Stack
+- Flutter & Dart
+- Provider (state management)
+- http (REST API)
+- cached_network_image
+- youtube_player_flutter
+
+## Project Structure
+```
+lib/
+  models/     data classes
+  service/    API requests
+  providers/  app state
+  screens/    UI
+```
 
 ## Getting Started
+1. Get a free API key from [TMDB](https://www.themoviedb.org/settings/api).
+2. Clone and run:
+```bash
+git clone https://github.com/AsmaaAladawi/movie_project.git
+cd movie_project
+flutter pub get
+flutter run --dart-define=TMDB_KEY=your_key
+```
 
-This project is a starting point for a Flutter application.
+## Tests
+```bash
+flutter test
+```
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+This product uses the TMDB API but is not endorsed or certified by TMDB.
